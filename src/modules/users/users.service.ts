@@ -26,17 +26,18 @@ class UsersService {
   }
 
   async updateUser(id: number, user: User): Promise<void> {
-    const foundedUser: User | null = await this.getActiveUserById(id); // Retrieve a user by ID from the database
+    const foundedUser: User | null = await this.getActiveUserById(id);   // Retrieve a user by ID from the database
+    
     if (foundedUser) {
-      foundedUser.name = user.name; // Update the user's name
-      await this.repository.save(foundedUser); // Save the updated user to the database
+      foundedUser.name = user.name;   // Update the user's name
+      await this.repository.save(foundedUser);   // Save the updated user to the database
     }
   }
 
   async deleteUserById(id: number): Promise<void> {
-    const userForDelete: User | null = await this.getActiveUserById(id); // Retrieve a user by ID from the database
+    const userForDelete: User | null = await this.getActiveUserById(id);   // Retrieve a user by ID from the database
     if (userForDelete) {
-      userForDelete.active = false; // Set the user's active status to false
+      userForDelete.active = false;             // Set the user's active status to false
       await this.repository.save(userForDelete); // Save the updated user to the database
     }
   }
