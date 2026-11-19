@@ -1,9 +1,15 @@
+import { Injectable } from '@nestjs/common';
+
 import { UsersMapper } from '../../users/dto/users.mapper.js';
 import { Car } from '../cars.entity.js';
 import { CarsSaveDto } from './requests/cars.save.js';
 import { CarsDto } from './responses/cars.dto.js';
+
+// Mapper машины: DTO <-> entity. Использует UsersMapper для вложенного owner
+@Injectable()
 class CarsMapper {
   constructor(private readonly usersMapper: UsersMapper) {}
+  // Создание entity из DTO: все совпадающие поля копируются через spread
   mapDtoToEntity(carSaveDto: CarsSaveDto): Car {
     let entity: Car = new Car();
     // entity.brand = carSaveDto.brand;
@@ -14,16 +20,21 @@ class CarsMapper {
     entity = { ...entity, ...carSaveDto };
     return entity;
   }
+  // Ответ клиенту: owner превращаем в DTO, active отбрасываем
   mapEntityToDto(entity: Car): CarsDto {
     let dto: CarsDto = new CarsDto();
     const { owner, active, ...restEntity } = entity;
+
     dto = { ...dto, ...restEntity };
     dto.owner = this.usersMapper.mapEntityToDto(owner);
     return dto;
-  }mapEntityListToDtoList(entityList: Car[]): CarsDto[] {
+  }
+  // Преобразовать список entity в список DTO (защита от null)
+  mapEntityListToDtoList(entityList: Car[]): CarsDto[] {
     if (!entityList) {
       return [];
     }
     return entityList.map((car: Car) => this.mapEntityToDto(car));
   }
 }
+export { CarsMapper }

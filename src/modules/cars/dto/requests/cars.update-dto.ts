@@ -1,3 +1,4 @@
+// DTO запроса на обновление машины
 export class CarsUpdateDto {
-  newColor: string;
+  newColor: string; // Новый цвет машины
 }

@@ -1,5 +1,6 @@
+// Возможные роли пользователя в системе
 export enum ROLE {
-    CLIENT = 'CLIENT',
-    AGENT = 'AGENT',
-    ADMIN = 'ADMIN'
+    CLIENT = 'CLIENT', // Клиент - владелец машины/полиса
+    AGENT = 'AGENT',   // Агент - оформляет полисы
+    ADMIN = 'ADMIN'    // Администратор - полный доступ
 }

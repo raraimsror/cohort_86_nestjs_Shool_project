@@ -5,74 +5,92 @@ import { Car } from './cars.entity.js';
 import { User } from '../users/users.entity.js';
 import { UsersService } from './../users/users.service.js';
 import { UserDto } from '../users/dto/responses/users.dto.js';
-
+import { CarsMapper } from './dto/cars.mappers.js';
+import { CarsSaveDto } from './dto/requests/cars.save.js';
+import { CarsDto } from './dto/responses/cars.dto.js';
+import { CarsUpdateDto } from './dto/requests/cars.update-dto.js';
 
 @Injectable()
 class CarsService {
+  // usersService нужен для назначения владельца, repository - для БД, mapper - для DTO
   constructor(
     private readonly usersService: UsersService,
     private readonly repository: CarsRepository,
-) {}
+    private readonly mapper: CarsMapper,
+  ) {}
 
-  async createCar(car: Car): Promise<Car> {
-    car.active = true; // Set default active status to true
-
-    return await this.repository.save(car); // Save the car to the database
+  // Создание машины: DTO -> entity, active = true, сохранить и вернуть DTO
+  async createCar(saveDto: CarsSaveDto): Promise<CarsDto> {
+    const entity: Car = this.mapper.mapDtoToEntity(saveDto);
+    entity.active = true;
+    await this.repository.save(entity);
+    return this.mapper.mapEntityToDto(entity);
   }
- 
-
-  async getAllActiveCars(): Promise<Car[]> {
-    return await this.repository.findAllActive(); // Retrieve all active cars from the database
+  // Все активные машины в виде списка DTO
+  async getAllActiveCars(): Promise<CarsDto[]> {
+    const cars: Car[] = await this.repository.findAllActive();
+    return this.mapper.mapEntityListToDtoList(cars);
   }
-
-  async getActiveCarById(id: number): Promise<Car | null> {
-    const car: Car | null = await this.repository.findById(id); // Retrieve a car by ID from the database
-    
+  // Возвращает entity только если машина существует и active = true
+  async getActiveEntityById(id: number): Promise<Car | null> {
+    const car: Car | null = await this.repository.findById(id);
     if (!car || !car.active) {
-      return null; // Return null if the car does not exist or is not active
+      return null;
     }
-    return car; // Return the car if it exists and is active
+    return car;
+  }
+  // То же самое, но наружу отдаём DTO
+  async getActiveCarById(id: number): Promise<CarsDto | null> {
+    const car: Car | null = await this.getActiveEntityById(id);
+    if (!car || !car.active) {
+      return null;
+    }
+    return this.mapper.mapEntityToDto(car);
   }
 
-  async updateCar(id: number, car: Car): Promise<void> {
-    const foundedCar: Car | null = await this.repository.findById(id);   // Retrieve a car by ID from the database
-    
+  // Обновление машины: меняем только цвет из CarsUpdateDto
+  async updateCar(id: number, carUpdateDto: CarsUpdateDto): Promise<void> {
+    const foundedCar: Car | null = await this.repository.findById(id); // Получаем машину из БД по id
+
     if (foundedCar) {
-      foundedCar.color  = car.color;   // Update the car's details
-      await this.repository.save(foundedCar);   // Save the updated car to the database
+      foundedCar.color = carUpdateDto.newColor; // Обновляем цвет
+      await this.repository.save(foundedCar); // Сохраняем изменения в БД
     }
   }
 
-  async deleteCarById(id: number): Promise<void> {
-    const carForDelete: Car | null = await this.repository.findById(id);   // Retrieve a car by ID from the database
-   
+  // Мягкое удаление: просто выставляем active = false
+  async deleteById(id: number): Promise<void> {
+    const carForDelete: Car | null = await this.repository.findById(id); // Получаем машину из БД по id
+
     if (carForDelete) {
-      carForDelete.active = false;             // Set the car's active status to false
-      await this.repository.save(carForDelete); // Save the updated car to the database
+      carForDelete.active = false; // Помечаем как неактивную
+      await this.repository.save(carForDelete); // Сохраняем изменения в БД
     }
   }
 
-  async restoreCarById(id: number): Promise<void> {
-    const carForRestore: Car | null = await this.getActiveCarById(id);
-    
+  // Восстановление: active = true, только если машина была неактивна
+  async restoreById(id: number): Promise<void> {
+    const carForRestore: Car | null = await this.repository.findById(id);
+
     if (carForRestore && !carForRestore?.active) {
-      carForRestore.active = true; // Set the car's active status to true
-      await this.repository.save(carForRestore); // Save the updated car to the database
+      carForRestore.active = true; // Снова делаем активной
+      await this.repository.save(carForRestore); // Сохраняем изменения в БД
     }
   }
 
-  async setActiveOvnerToActiveCar(carId: number, ownerId: number): Promise<void> {
-    const car: Car | null = await this.getActiveCarById(carId);
-    const newOwner: UserDto | null = await this.usersService.getActiveUserById(ownerId);
+  // Назначить активного владельца активной машине
+  async setActiveOvnerToActiveCar(
+    carId: number,
+    ownerId: number,
+  ): Promise<void> {
+    const car: Car | null = await this.getActiveEntityById(carId);
+    const newOwner: User | null =
+      await this.usersService.getActiveEntityById(ownerId);
 
     if (car && newOwner) {
-      car.owner = newOwner; // Set the owner of the car
-      await this.repository.save(car); // Save the updated car to the database
+      car.owner = newOwner; // Устанавливаем владельца
+      await this.repository.save(car); // Сохраняем изменения в БД
     }
-
-}
+  }
 }
 export { CarsService };
-
-
-

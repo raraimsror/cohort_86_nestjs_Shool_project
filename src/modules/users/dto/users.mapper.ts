@@ -3,6 +3,7 @@ import { UserUpdateDto } from './requests/users.update-dto.js';
 import { UserSaveDto } from './requests/user.save-dto.js';
 import { UserDto } from './responses/users.dto.js';
 import { User } from '../users.entity.js';
+// Mapper - преобразует объекты между слоями: DTO <-> entity
 @Injectable()
 export class UsersMapper {
   // Клиент будет делать запрос на создание пользователся с таким обьектом entity
@@ -25,6 +26,7 @@ export class UsersMapper {
     dto.role = entity.role;
     return dto;
   }
+    // Преобразовать список entity в список DTO
     mapEntityListToDtoList(entityList: User[]): UserDto[] {
         return entityList.map((userObj: User) => this.mapEntityToDto(userObj));
     }
