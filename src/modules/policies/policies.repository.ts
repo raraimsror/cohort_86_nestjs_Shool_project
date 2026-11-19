@@ -16,12 +16,16 @@ class PoliciesRepository {
   }
   // Найти все policies из таблицы БД, которые active: true
   async findAllActive(): Promise<Policy[]> {
-    return this.repository.findBy({ active: true });
+    return this.repository.find({
+      where: { active: true },
+      relations: { cars: true }
+    });
   }
   // Найти policy по id
   async findById(id: number): Promise<Policy | null> {
     return this.repository.findOne({ 
-    where: { id }, relations:{ cars: true, }
+    where: { id }, 
+    relations:{ cars: true}
      });
   }
   // Удалить policy по id
