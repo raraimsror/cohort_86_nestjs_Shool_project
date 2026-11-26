@@ -17,7 +17,7 @@ class Car {
   color: string; // Цвет
   //____________________________________________________
   // Многие машины могут принадлежать одному пользователю (owner)
-  @ManyToOne((): typeof User => User, { nullable: false })
+  @ManyToOne((): typeof User => User, { nullable: true })
   owner: User;
 //____________________________________________________
 

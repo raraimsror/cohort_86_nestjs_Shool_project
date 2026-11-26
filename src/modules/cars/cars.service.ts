@@ -84,8 +84,7 @@ class CarsService {
     ownerId: number,
   ): Promise<void> {
     const car: Car | null = await this.getActiveEntityById(carId);
-    const owner: User | null =
-      await this.usersService.getActiveEntityById(ownerId);
+    const owner: User | null = await this.usersService.getActiveEntityById(ownerId);
 
     if (car && owner) {
       car.owner = owner;
