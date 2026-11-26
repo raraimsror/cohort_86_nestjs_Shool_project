@@ -18,14 +18,22 @@ class PoliciesRepository {
   async findAllActive(): Promise<Policy[]> {
     return this.repository.find({
       where: { active: true },
-      relations: { cars: true }
+      relations: { 
+        cars: true,
+        holder: true,
+        agent: true
+      }
     });
   }
   // Найти policy по id
   async findById(id: number): Promise<Policy | null> {
     return this.repository.findOne({ 
     where: { id }, 
-    relations:{ cars: true}
+      relations: { 
+        cars: true,
+        holder: true,
+        agent: true
+      }
      });
   }
   // Удалить policy по id

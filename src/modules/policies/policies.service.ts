@@ -71,8 +71,9 @@ class PoliciesService {
   }
 
   async addActiveCarToActivePolicy(
-    carId: number,
     policyId: number,
+    carId: number,
+    
   ): Promise<void> {
     const policy: Policy = await this.getActiveEntityById(policyId);
     const car: Car | null = await this.carsService.getActiveEntityById(carId);

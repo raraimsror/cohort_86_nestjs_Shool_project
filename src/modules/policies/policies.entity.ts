@@ -23,7 +23,7 @@ export class Policy {
   //____________________________________________________
   // Полис может содержать несколько машин, машина может быть в нескольких полисах.
   // JoinTable создаёт промежуточную таблицу policies_cars
-  @ManyToMany((): typeof Car => Car, { nullable: false })
+  @ManyToMany((): typeof Car => Car, {eager: true})
   @JoinTable({ name: 'policies_cars', 
     joinColumn: { name: 'policies_id', referencedColumnName: 'id' }, 
     inverseJoinColumn: { name: 'car_id', referencedColumnName: 'id' } })
