@@ -3,7 +3,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { Car } from "./cars.entity.js";
 import { CarsRepository } from "./cars.repository.js";
-import { CarsService } from "./cars.service.js";
+import  CarsService  from "./cars.service.js";
 import { UsersModule } from "../users/users.module.js";
 import { CarsMapper } from "./dto/cars.mappers.js";
 
