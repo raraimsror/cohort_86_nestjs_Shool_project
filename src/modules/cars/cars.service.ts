@@ -5,7 +5,7 @@ import { Car } from './cars.entity.js';
 import { User } from '../users/users.entity.js';
 import { UsersService } from './../users/users.service.js';
 import { CarsMapper } from './dto/cars.mappers.js';
-import { CarsSaveDto } from './dto/requests/cars.save.js';
+import { CarsSaveDto } from './dto/requests/cars.save-dto.js';
 import { CarsDto } from './dto/responses/cars.dto.js';
 import { CarsUpdateDto } from './dto/requests/cars.update-dto.js';
 
@@ -56,7 +56,7 @@ class CarsService {
     const foundedCar: Car | null = await this.repository.findById(id);
 
     if (foundedCar) {
-      foundedCar.color =carUpdateDto.newColor;
+      foundedCar.color = carUpdateDto.newColor;
       await this.repository.save(foundedCar);
     }
   }
@@ -84,7 +84,8 @@ class CarsService {
     ownerId: number,
   ): Promise<void> {
     const car: Car | null = await this.getActiveEntityById(carId);
-    const owner: User | null = await this.usersService.getActiveEntityById(ownerId);
+    const owner: User | null =
+      await this.usersService.getActiveEntityById(ownerId);
 
     if (car && owner) {
       car.owner = owner;

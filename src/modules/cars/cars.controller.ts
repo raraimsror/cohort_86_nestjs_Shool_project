@@ -11,7 +11,7 @@ import {
   Put,
 } from '@nestjs/common';
 import CarsService from './cars.service.js';
-import { CarsSaveDto } from './dto/requests/cars.save.js';
+import { CarsSaveDto } from './dto/requests/cars.save-dto.js';
 import { CarsDto } from './dto/responses/cars.dto.js';
 import { CarsUpdateDto } from './dto/requests/cars.update-dto.js';
 

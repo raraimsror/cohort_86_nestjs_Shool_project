@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { UsersMapper } from '../../users/dto/users.mapper.js';
 import { Car } from '../cars.entity.js';
-import { CarsSaveDto } from './requests/cars.save.js';
+import { CarsSaveDto } from './requests/cars.save-dto.js';
 import { CarsDto } from './responses/cars.dto.js';
 
 // Mapper машины: DTO <-> entity. Использует UsersMapper для вложенного owner
@@ -37,4 +37,4 @@ class CarsMapper {
     return entityList.map((car: Car) => this.mapEntityToDto(car));
   }
 }
-export { CarsMapper }
+export { CarsMapper };
