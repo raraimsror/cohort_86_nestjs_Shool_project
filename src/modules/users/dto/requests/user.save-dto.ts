@@ -1,8 +1,9 @@
-import { IsEmail, Length, Matches } from 'class-validator';
+import { IsEmail, Length, Matches, NotContains } from 'class-validator';
 export class UserSaveDto {
   @IsEmail()
   email: string;
   @Length(8, 20)
+  @NotContains(' ', { message: 'Password should not contain spaces' })
   @Matches(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/, {
     message:
       'Password should contain at least one digit, one capital letter and one small letter',
@@ -15,3 +16,5 @@ export class UserSaveDto {
   })
   name: string;
 }
+
+
